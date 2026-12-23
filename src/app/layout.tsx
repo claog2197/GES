@@ -1,0 +1,59 @@
+import type { Metadata } from "next";
+import "./globals.css";
+import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
+import { ThemeProvider } from "@/components/ThemeProvider";
+
+export const metadata: Metadata = {
+  title: "GES '27 | Global Entrepreneurship Summit · IIT Kharagpur",
+  description:
+    "20th Edition of the Global Entrepreneurship Summit (GES '27) hosted by Entrepreneurship Cell, IIT Kharagpur. 12th – 14th February 2027. Let's build an enterprising India.",
+  openGraph: {
+    title: "GES '27 | Global Entrepreneurship Summit · IIT Kharagpur",
+    description:
+      "12th – 14th February 2027 at IIT Kharagpur. 25,000+ footfall, 80+ speakers, 10+ competitions, Empresario & Million At Stake.",
+    type: "website",
+  },
+};
+
+const themeInitScript = `
+  (function() {
+    try {
+      var saved = localStorage.getItem('ges-theme');
+      var theme = (saved === 'light' || saved === 'dark')
+        ? saved
+        : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', theme);
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  })();
+`;
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        <link
+          href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Sora:wght@300;400;500;600;700;800&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body className="min-h-screen bg-[var(--bg-primary)] text-[var(--fg-primary)] antialiased">
+        <ThemeProvider>
+          <SmoothScrollProvider>{children}</SmoothScrollProvider>
+        </ThemeProvider>
+      </body>
+    </html>
+  );
+}
