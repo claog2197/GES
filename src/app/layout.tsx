@@ -44,7 +44,7 @@ export default function RootLayout({
           crossOrigin="anonymous"
         />
         <link
-          href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Share+Tech+Mono&family=Sora:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Share+Tech+Mono&family=Sora:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,800&display=swap"
           rel="stylesheet"
         />
       </head>
