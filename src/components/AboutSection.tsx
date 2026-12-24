@@ -1,377 +1,344 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
-import { ABOUT_BLOCKS, STARTUP_INITIATIVES } from "@/data/ges-data";
+import { BlurReveal } from "./BlurReveal";
 
-const BOXED_STATS = [
-  { digits: "25,000", suffix: "+", label: "Footfall" },
-  { digits: "80", suffix: "+", label: "Speakers" },
-  { digits: "10", suffix: "+", label: "Competitions" },
-  { digits: "2.87", suffix: "CR", label: "MAS Invested (2 Yrs)" },
-  { digits: "24", suffix: "+", label: "Unicorns" },
+const NIRF_BARS = [
+  { rank: 3, from: 10, label: "Arch.", pct: 86 },
+  { rank: 4, from: 10, label: "Innov.", pct: 74 },
+  { rank: 5, from: 10, label: "Engg.", pct: 62 },
+  { rank: 5, from: 10, label: "Research", pct: 62 },
+  { rank: 6, from: 10, label: "Overall", pct: 50 },
 ];
 
-const REEL = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+const ECELL_ROWS = [
+  { label: "Startups", target: 300, width: "100%" },
+  { label: "Mentors", target: 250, width: "84%" },
+  { label: "Unicorns", target: 24, width: "36%" },
+];
 
-/**
- * Dribbble 23634265-Animated-counter inspired rolling odometer wheel
- * with EACH digit enclosed inside its own crisp rounded split-flap box
- * + right-to-left place-value cascade & Framer Motion spring overshoot!
- */
-function OdometerDigitBox({
-  digit,
-  inView,
-  delay,
+/** Smooth slow counter from `from` → `to` so users can comfortably read numbers */
+function SmoothCount({
+  from = 0,
+  to,
+  active,
+  prefix = "",
+  suffix = "",
+  duration = 2000,
+  delayMs = 0,
 }: {
-  digit: number;
-  inView: boolean;
-  delay: number;
+  from?: number;
+  to: number;
+  active: boolean;
+  prefix?: string;
+  suffix?: string;
+  duration?: number;
+  delayMs?: number;
 }) {
-  return (
-    <span className="counter-digit-box text-[clamp(1.65rem,2.6vw,2.45rem)] font-extrabold leading-none text-[var(--fg-primary)]">
-      <motion.span
-        initial={{ y: "0%" }}
-        animate={{ y: inView ? `${-digit * 10}%` : "0%" }}
-        transition={{
-          type: "spring",
-          stiffness: 115,
-          damping: 16,
-          mass: 0.9,
-          delay,
-        }}
-        className="flex flex-col will-change-transform"
-        style={{ position: "absolute", top: 0, left: 0, right: 0 }}
-      >
-        {REEL.map((n) => (
-          <span
-            key={n}
-            className="flex h-[1.32em] w-full items-center justify-center tabular-nums"
-          >
-            {n}
-          </span>
-        ))}
-      </motion.span>
-    </span>
-  );
-}
-
-function BoxedOdometerStat({
-  digits,
-  suffix,
-  label,
-}: {
-  digits: string;
-  suffix: string;
-  label: string;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.45 });
-  const chars = Array.from(digits);
-
-  return (
-    <div ref={ref} className="flex flex-col items-start gap-3">
-      <div className="flex flex-wrap items-center gap-1">
-        {chars.map((ch, idx) => {
-          const isNum = ch >= "0" && ch <= "9";
-          // Right-to-left place-value stagger matching Dribbble odometer wave
-          const rtlDelay = (chars.length - 1 - idx) * 0.08;
-          if (!isNum) {
-            return (
-              <span
-                key={`${ch}-${idx}`}
-                className="px-0.5 text-[clamp(1.65rem,2.5vw,2.3rem)] font-extrabold leading-none text-[var(--accent)]"
-              >
-                {ch}
-              </span>
-            );
-          }
-          return (
-            <OdometerDigitBox
-              key={`${ch}-${idx}`}
-              digit={Number(ch)}
-              inView={inView}
-              delay={rtlDelay}
-            />
-          );
-        })}
-        <span className="ml-1 text-[clamp(1.2rem,1.9vw,1.65rem)] font-extrabold tracking-tight text-[var(--accent)]">
-          {suffix}
-        </span>
-      </div>
-      <span className="font-mono-meta text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--fg-muted)]">
-        {label}
-      </span>
-    </div>
-  );
-}
-
-/**
- * Exact implementation of the user-supplied "About GES ’27.html":
- * - Top scroll-progress bar
- * - Mouse-tilting 3D extruded "About GES '27" header
- * - Alternating 5/7 & 7/5 rows with 3D perspective tilting frames, offset amber
- *   backing plane, cursor-tracked spotlight sheen, and exact extracted photos
- * - Floating subtle gold dust particles (reduced-motion safe)
- * - Boxed rolling odometer Impact Stats counters + 3 Flagship Initiatives
- */
-export function AboutSection() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const titleRef = useRef<HTMLHeadingElement>(null);
-  const progressRef = useRef<HTMLDivElement>(null);
-  const figRefs = useRef<(HTMLElement | null)[]>([]);
+  const [val, setVal] = useState(from);
 
   useEffect(() => {
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let mx = 0;
-    let my = 0;
-    let queued = false;
-
-    const draw = () => {
-      queued = false;
-      if (titleRef.current && !still) {
-        titleRef.current.style.transform = `rotateY(${mx * 14}deg) rotateX(${
-          -my * 12
-        }deg)`;
-      }
-      if (progressRef.current) {
-        const max = Math.max(
-          1,
-          document.documentElement.scrollHeight - window.innerHeight
-        );
-        progressRef.current.style.transform = `scaleX(${Math.min(
-          1,
-          window.scrollY / max
-        )})`;
-      }
-      figRefs.current.forEach((fig, idx) => {
-        if (!fig) return;
-        if (still || window.innerWidth <= 860) {
-          fig.style.transform = "";
-          return;
-        }
-        const parent = fig.parentElement;
-        if (!parent) return;
-        const r = parent.getBoundingClientRect();
-        const t = Math.max(
-          -1,
-          Math.min(
-            1,
-            (r.top + r.height / 2 - window.innerHeight / 2) / window.innerHeight
-          )
-        );
-        fig.style.transform = `translateZ(${-Math.abs(t) * 95}px) rotateY(${
-          (idx === 1 ? 10 : -10) + mx * 9
-        }deg) rotateX(${t * 12 - my * 7}deg)`;
-      });
-    };
-
-    const ask = () => {
-      if (!queued) {
-        queued = true;
-        requestAnimationFrame(draw);
-      }
-    };
-
-    const onMove = (e: PointerEvent) => {
-      mx = e.clientX / window.innerWidth - 0.5;
-      my = e.clientY / window.innerHeight - 0.5;
-      ask();
-    };
-
-    window.addEventListener("pointermove", onMove, { passive: true });
-    window.addEventListener("scroll", ask, { passive: true });
-    window.addEventListener("resize", ask);
-    ask();
-
+    if (!active) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setVal(to);
+      return;
+    }
+    let raf = 0;
+    const timer = window.setTimeout(() => {
+      const start = performance.now();
+      const tick = (now: number) => {
+        const k = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - k, 3);
+        setVal(Math.round(from + (to - from) * eased));
+        if (k < 1) raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    }, delayMs);
     return () => {
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("scroll", ask);
-      window.removeEventListener("resize", ask);
+      window.clearTimeout(timer);
+      if (raf) cancelAnimationFrame(raf);
     };
-  }, []);
-
-  const handleFigMove = (
-    e: React.PointerEvent<HTMLElement>,
-    idx: number
-  ) => {
-    const fig = figRefs.current[idx];
-    if (!fig) return;
-    const r = fig.getBoundingClientRect();
-    fig.style.setProperty("--x", `${((e.clientX - r.left) / r.width) * 100}%`);
-    fig.style.setProperty("--y", `${((e.clientY - r.top) / r.height) * 100}%`);
-  };
+  }, [active, from, to, duration, delayMs]);
 
   return (
-    <section
-      ref={sectionRef}
-      id="about"
-      className="relative overflow-hidden bg-[var(--bg-deep)] py-24 text-[var(--fg-primary)] sm:py-32"
-    >
-      {/* Thin Top Scroll Progress Bar */}
-      <div
-        ref={progressRef}
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-0 z-[55] h-[3px] origin-left scale-x-0 bg-[var(--accent)]"
-      />
+    <b className="tabular-nums">
+      {prefix}
+      {val}
+      {suffix}
+    </b>
+  );
+}
 
-      {/* Subtle Floating Dust Particles matching About HTML */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        {Array.from({ length: 16 }).map((_, i) => (
-          <span
-            key={i}
-            className="about-dust"
-            style={{
-              left: `${(i * 6.3 + 3) % 97}%`,
-              bottom: "-12px",
-              animationDuration: `${14 + (i % 5) * 4}s`,
-              animationDelay: `-${(i * 2.1) % 18}s`,
-            }}
-          />
-        ))}
-      </div>
+/**
+ * Upgraded About GES '27 (inspired by GES '27 about cards.html):
+ * - Slower (~1.0–1.1s) staggered expanding-card entrance one by one so users can read
+ * - Full obsidian-black / deep-green tracks with vivid emerald → cyan-mint → amber-gold pop gradients
+ * - Tick-marked NIRF 2026 vertical ranking tracks (#10 → #3..#6, "Climbing towards #1")
+ * - Glowing E-Cell horizontal bars (0 → 300+ / 250+ / 24+)
+ * - 2006 → 2007 → 2027 GES timeline curve with pulsing 20th-edition halo
+ * - 100% real campus & auditorium photography
+ */
+export function AboutSection() {
+  const rootRef = useRef<HTMLElement>(null);
+  const inView = useInView(rootRef, { once: true, amount: 0.18 });
 
-      <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-        {/* Centered 3D Extruded Header */}
-        <div
-          className="border-b border-[var(--border-soft)] pb-16 pt-4 text-center sm:pb-20"
-          style={{ perspective: "900px" }}
-        >
-          <h2
-            ref={titleRef}
-            className="about-3d-title font-display text-[clamp(3.1rem,7.2vw,6.2rem)] font-extrabold leading-[1.02] tracking-[-0.035em] text-[var(--fg-primary)]"
-          >
-            About{" "}
-            <span className="text-[var(--accent)]">GES &apos;27</span>
-          </h2>
-          <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-[var(--fg-muted)] sm:text-lg">
-            Fostering the spirit of entrepreneurship among the youth in the
-            campus and beyond. Let&apos;s build an enterprising India.
-          </p>
-        </div>
+  const cardMotion = (index: number) => ({
+    initial: {
+      opacity: 0,
+      y: 44,
+      scale: 0.86,
+      clipPath: "inset(12% 8% 12% 8% round 34px)",
+    },
+    animate: inView
+      ? {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          clipPath: "inset(0% 0% 0% 0% round 28px)",
+        }
+      : undefined,
+    transition: {
+      duration: 1.05,
+      delay: index * 0.28,
+      ease: [0.19, 1, 0.22, 1] as const,
+    },
+  });
 
-        {/* Alternating 3D Perspective Rows (5/7 & 7/5) */}
-        <div>
-          {ABOUT_BLOCKS.map((block, idx) => {
-            const isFlip = idx === 1;
-            return (
-              <motion.article
-                key={block.id}
-                initial={{ opacity: 0, y: 34 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
-                className={`grid items-center gap-12 border-b border-[var(--border-soft)] py-20 lg:gap-20 lg:py-28 ${
-                  isFlip ? "lg:grid-cols-[7fr_5fr]" : "lg:grid-cols-[5fr_7fr]"
-                }`}
-              >
-                <div className={isFlip ? "lg:order-2" : ""}>
-                  <p className="font-mono-meta text-xs font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
-                    {block.label}
-                  </p>
-                  <h3 className="mt-4 font-display text-[clamp(2.2rem,4vw,3.4rem)] font-extrabold leading-[1.04] tracking-[-0.03em] text-[var(--fg-primary)]">
-                    {block.heading}
-                  </h3>
-                  <p className="mt-6 text-[15.5px] leading-[1.82] text-[var(--fg-muted)]">
-                    {block.body}
-                  </p>
-                  <ul className="mt-8 flex flex-wrap gap-x-7 gap-y-3 border-t border-[var(--border-soft)] pt-5">
-                    {(block.chips ?? [block.highlight]).map((chip) => (
-                      <li
-                        key={chip}
-                        className="font-display text-lg font-bold tracking-tight text-[var(--accent)]"
+  return (
+    <section ref={rootRef} className="ga2" id="about">
+      <div className="ga2-inner">
+        <BlurReveal as="h2" className="ga2-heading">
+          Let’s build an <em>enterprising</em> India, starting at{" "}
+          <em>Kharagpur</em>
+        </BlurReveal>
+
+        <div className="ga2-grid">
+          {/* Card 1: IIT Kharagpur — Tick-marked obsidian/green vertical ranking tracks */}
+          <motion.article {...cardMotion(0)} className="ga2-card ga2-card-hot">
+            <div className="ga2-ph">
+              <img
+                src="/about/about-img-0.jpeg"
+                alt="IIT Kharagpur main gate illuminated at night"
+                loading="lazy"
+              />
+            </div>
+            <div className="ga2-tx">
+              <h3>IIT Kharagpur</h3>
+              <p>
+                Established in 1951, and India’s largest technical institution.
+                NIRF 2026 rankings:
+              </p>
+
+              <ul className="ga2-r">
+                {NIRF_BARS.map((bar, idx) => (
+                  <li key={bar.label}>
+                    <div className="ga2-track">
+                      <motion.span
+                        className="ga2-fill"
+                        initial={{ height: "0%" }}
+                        animate={
+                          inView ? { height: `${bar.pct}%` } : { height: "0%" }
+                        }
+                        transition={{
+                          duration: 1.25,
+                          delay: 0.45 + idx * 0.14,
+                          ease: [0.19, 1, 0.22, 1],
+                        }}
                       >
-                        {chip}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                        <SmoothCount
+                          from={bar.from}
+                          to={bar.rank}
+                          prefix="#"
+                          active={inView}
+                          duration={1350}
+                          delayMs={450 + idx * 140}
+                        />
+                      </motion.span>
+                    </div>
+                    <span className="ga2-lbl">{bar.label}</span>
+                  </li>
+                ))}
+              </ul>
+              <small className="ga2-sub">Climbing towards #1</small>
+            </div>
+          </motion.article>
 
-                <div
-                  className={isFlip ? "lg:order-1" : ""}
-                  style={{ perspective: "1500px" }}
-                >
-                  <figure
-                    ref={(el) => {
-                      figRefs.current[idx] = el;
-                    }}
-                    onPointerMove={(e) => handleFigMove(e, idx)}
-                    className="about-3d-figure bg-[var(--bg-card)]/40"
-                  >
-                    <img
-                      src={block.image}
-                      alt={block.imageAlt}
-                      loading="lazy"
-                      className="aspect-[8/5] w-full rounded-[4px] object-cover"
-                    />
-                  </figure>
-                </div>
-              </motion.article>
-            );
-          })}
-        </div>
+          {/* Card 2: Entrepreneurship Cell — Vivid gradient horizontal bars + slow rolling counters */}
+          <motion.article {...cardMotion(1)} className="ga2-card">
+            <div className="ga2-ph">
+              <img
+                src="/images/ges2026-opt/about2-DuHB0-1q.jpg"
+                alt="Packed auditorium at Entrepreneurship Cell IIT Kharagpur"
+                loading="lazy"
+              />
+            </div>
+            <div className="ga2-tx">
+              <h3>Entrepreneurship Cell</h3>
+              <p>
+                A student body, established in 2006, that inspires startups and
+                builds an entrepreneurial culture.
+              </p>
 
-        {/* Boxed Rolling Odometer Impact Stats Bar */}
-        <div
-          id="impact"
-          className="mt-20 grid grid-cols-1 gap-x-8 gap-y-10 border-b border-[var(--border-soft)] pb-20 sm:grid-cols-2 lg:grid-cols-5"
-        >
-          {BOXED_STATS.map((stat) => (
-            <BoxedOdometerStat
-              key={stat.label}
-              digits={stat.digits}
-              suffix={stat.suffix}
-              label={stat.label}
-            />
-          ))}
-        </div>
+              <ul className="ga2-n">
+                {ECELL_ROWS.map((row, idx) => (
+                  <li key={row.label}>
+                    <div className="ga2-n-head">
+                      <span>{row.label}</span>
+                      <SmoothCount
+                        from={0}
+                        to={row.target}
+                        suffix="+"
+                        active={inView}
+                        duration={1450 + idx * 220}
+                        delayMs={680 + idx * 180}
+                      />
+                    </div>
+                    <div className="ga2-bar-bg">
+                      <motion.span
+                        className="ga2-bar-fill"
+                        initial={{ width: "0%" }}
+                        animate={
+                          inView ? { width: row.width } : { width: "0%" }
+                        }
+                        transition={{
+                          duration: 1.35,
+                          delay: 0.68 + idx * 0.18,
+                          ease: [0.19, 1, 0.22, 1],
+                        }}
+                      />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </motion.article>
 
-        {/* Flagship Initiatives */}
-        <div id="startup-events" className="mt-20">
-          <div className="mb-12 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <h3 className="font-display text-[clamp(2.2rem,3.8vw,3.3rem)] font-extrabold leading-tight tracking-[-0.03em] text-[var(--fg-primary)]">
-              Flagship{" "}
-              <span className="text-[var(--accent)]">Initiatives</span>
-            </h3>
-            <p className="max-w-md text-sm leading-relaxed text-[var(--fg-muted)]">
-              Core E-Cell IIT Kharagpur programs culminating at Global
-              Entrepreneurship Summit &apos;27.
-            </p>
-          </div>
+          {/* Card 3: Global Entrepreneurship Summit — 2006 → 2007 → 2027 timeline graph */}
+          <motion.article {...cardMotion(2)} className="ga2-card">
+            <div className="ga2-ph">
+              <img
+                src="/images/auditorium-crowd-real.jpg"
+                alt="Global Entrepreneurship Summit crowd inside IIT Kharagpur auditorium"
+                loading="lazy"
+              />
+            </div>
+            <div className="ga2-tx">
+              <h3>Global Entrepreneurship Summit</h3>
+              <p>
+                Our annual international summit, bringing together founders,
+                investors and innovators. 12th – 14th February 2027.
+              </p>
 
-          <div className="grid gap-6 md:grid-cols-3">
-            {STARTUP_INITIATIVES.map((item, idx) => (
-              <motion.div
-                key={item.index}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.3 }}
-                transition={{
-                  duration: 0.55,
-                  delay: idx * 0.06,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                className="flex flex-col justify-between rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] p-7 shadow-[var(--shadow-soft)] transition-all duration-300 hover:-translate-y-1 hover:border-[var(--accent)]/60"
+              <svg
+                className="ga2-g"
+                viewBox="0 0 300 236"
+                role="img"
+                aria-label="Timeline: 2006 E-Cell founded, 2007 GES begins, 2027 20th edition"
               >
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono-meta text-xs font-bold text-[var(--accent)]">
-                      {item.index}
-                    </span>
-                    <span className="rounded-full border border-[var(--border-strong)] px-3 py-1 font-mono-meta text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--fg-muted)]">
-                      {item.tag}
-                    </span>
-                  </div>
-                  <h4 className="mt-6 text-xl font-bold tracking-tight text-[var(--fg-primary)]">
-                    {item.title}
-                  </h4>
-                  <p className="mt-3 text-sm leading-relaxed text-[var(--fg-muted)]">
-                    {item.description}
-                  </p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
+                <defs>
+                  <linearGradient id="ga2Area" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#00ffa3" stopOpacity="0.42" />
+                    <stop offset="55%" stopColor="#106568" stopOpacity="0.22" />
+                    <stop offset="100%" stopColor="#00ffa3" stopOpacity="0" />
+                  </linearGradient>
+                  <linearGradient id="ga2Stroke" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stopColor="#10b981" />
+                    <stop offset="55%" stopColor="#00ffa3" />
+                    <stop offset="100%" stopColor="#ffb84d" />
+                  </linearGradient>
+                </defs>
+                <path className="ga2-gr" d="M0 58H300" />
+                <path className="ga2-gr" d="M0 108H300" />
+                <path className="ga2-gr" d="M0 158H300" />
+                <path className="ga2-gr" d="M0 208H300" />
+
+                <motion.path
+                  className="ga2-area"
+                  fill="url(#ga2Area)"
+                  initial={{ opacity: 0 }}
+                  animate={inView ? { opacity: 1 } : { opacity: 0 }}
+                  transition={{ duration: 1.1, delay: 1.25 }}
+                  d="M20 208C50 204 75 180 105 162S150 158 175 136S215 120 232 98S262 66 280 56V230H20Z"
+                />
+
+                <motion.path
+                  className="ga2-ln"
+                  stroke="url(#ga2Stroke)"
+                  initial={{ pathLength: 0, opacity: 0.35 }}
+                  animate={
+                    inView
+                      ? { pathLength: 1, opacity: 1 }
+                      : { pathLength: 0, opacity: 0.35 }
+                  }
+                  transition={{
+                    duration: 1.9,
+                    delay: 0.9,
+                    ease: [0.19, 1, 0.22, 1],
+                  }}
+                  d="M20 208C50 204 75 180 105 162S150 158 175 136S215 120 232 98S262 66 280 56"
+                />
+
+                <motion.g
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={inView ? { opacity: 1, y: 0 } : {}}
+                  transition={{ duration: 0.65, delay: 0.95 }}
+                >
+                  <circle cx="20" cy="208" r="5.5" className="ga2-dot" />
+                  <text x="34" y="220" className="ga2-yr">
+                    2006
+                  </text>
+                  <text x="34" y="234" className="ga2-cap">
+                    E-Cell founded
+                  </text>
+                </motion.g>
+
+                <motion.g
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={inView ? { opacity: 1, y: 0 } : {}}
+                  transition={{ duration: 0.65, delay: 1.35 }}
+                >
+                  <circle cx="105" cy="162" r="5.5" className="ga2-dot" />
+                  <text x="58" y="122" className="ga2-yr">
+                    2007
+                  </text>
+                  <text x="58" y="136" className="ga2-cap">
+                    GES begins
+                  </text>
+                </motion.g>
+
+                <motion.g
+                  initial={{ opacity: 0, scale: 0.7 }}
+                  animate={inView ? { opacity: 1, scale: 1 } : {}}
+                  transition={{ duration: 0.7, delay: 2.1 }}
+                >
+                  <motion.circle
+                    cx="280"
+                    cy="56"
+                    r="14"
+                    className="ga2-halo"
+                    animate={
+                      inView
+                        ? { r: [11, 17, 11], opacity: [0.45, 0.14, 0.45] }
+                        : {}
+                    }
+                    transition={{
+                      duration: 2.4,
+                      repeat: Infinity,
+                      ease: "easeInOut",
+                    }}
+                  />
+                  <circle cx="280" cy="56" r="6.5" className="ga2-dot-hot" />
+                  <text x="294" y="22" textAnchor="end" className="ga2-yr-hot">
+                    2027
+                  </text>
+                  <text x="294" y="36" textAnchor="end" className="ga2-cap">
+                    20th edition
+                  </text>
+                </motion.g>
+              </svg>
+            </div>
+          </motion.article>
         </div>
       </div>
     </section>

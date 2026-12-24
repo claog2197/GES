@@ -137,7 +137,7 @@ export const COMPETITIONS: Competition[] = [
     partner: "85+ VCs · E-Cell IIT Kharagpur",
     description:
       "Empresario discovers innovative and enterprising ideas from students and early-stage founders, pairing professional mentorship with the chance to pitch directly before Venture Capitalists, Angel Investors, and Industry Leaders.",
-    image: "/images/comp-empresario-hd.jpg",
+    image: "/images/ges2026-opt/empresario-D9MXCza-.jpg",
     registerUrl:
       "https://unstop.com/competitions/empresario-global-business-model-competition-iit-kharagpur-1538824",
     track: "flagship",
@@ -152,7 +152,7 @@ export const COMPETITIONS: Competition[] = [
     partner: "IIT Kharagpur's Own Shark Tank",
     description:
       "Premier funding event providing visionary startups over INR 1.2 Cr in active funding opportunities. Extensive due diligence and rigorous scrutiny prepare high-conviction ventures for pitch day.",
-    image: "/images/comp-mas-hd.jpg",
+    image: "/images/mas-check-real.jpg",
     registerUrl: REGISTER_URL,
     track: "pitching",
   },
@@ -166,7 +166,7 @@ export const COMPETITIONS: Competition[] = [
     partner: "Presented by Delhivery",
     description:
       "Build a Go-To-Market strategy for a personal parcel consumer service app. Solve high-stakes operational, logistics, and customer acquisition challenges at national scale.",
-    image: "/images/comp-delhivery-hd.jpg",
+    image: "/images/ges2026-opt/RD-BczLzcqA.jpg",
     registerUrl: REGISTER_URL,
     track: "competitions",
   },
@@ -180,7 +180,7 @@ export const COMPETITIONS: Competition[] = [
     partner: "Presented by TrueFoundry",
     description:
       "Solve real-world problems, craft a killer value proposition, and influence like a true product leader across discovery, positioning, and execution rounds.",
-    image: "/images/comp-prodedge-hd.jpg",
+    image: "/images/ges2026-opt/about10-AgNFOjw6.jpg",
     registerUrl: REGISTER_URL,
     track: "competitions",
   },
@@ -194,7 +194,7 @@ export const COMPETITIONS: Competition[] = [
     partner: "Presented by Naviotech Solutions",
     description:
       "Teams prepare concise business solutions and face dynamic challenges including pitching, marketing, strategy, and live negotiation under shifting market constraints.",
-    image: "/images/comp-bgame-hd.jpg",
+    image: "/images/ges2026-opt/businessgame-CvpCMmf8.jpg",
     registerUrl: REGISTER_URL,
     track: "competitions",
   },
@@ -208,7 +208,7 @@ export const COMPETITIONS: Competition[] = [
     partner: "Presented by Entrepreneurs First",
     description:
       "Focused on startups, investor strategies, and venture capital. Teams prepare an original investment thesis, evaluate unit economics, and present it to veteran judges.",
-    image: "/images/comp-invest-hd.jpg",
+    image: "/images/ges2026-opt/invest-o-spective-DjJnBex5.jpg",
     registerUrl: REGISTER_URL,
     track: "competitions",
   },
@@ -222,7 +222,7 @@ export const COMPETITIONS: Competition[] = [
     partner: "Ashoka · Connecting Dreams",
     description:
       "A national AI/ML hackathon fostering innovation and creativity where participants design, train, and ship functional AI-based applications to solve pressing problems.",
-    image: "/images/comp-aivolution-hd.jpg",
+    image: "/images/ges2026-opt/ini1-CkKuwpYT.jpg",
     registerUrl: REGISTER_URL,
     track: "competitions",
   },
@@ -236,7 +236,7 @@ export const COMPETITIONS: Competition[] = [
     partner: "Presented by Light Metrics",
     description:
       "An operations and supply chain challenge where teams diagnose bottlenecks and engineer resilient solutions for a real-life global supply chain problem.",
-    image: "/images/comp-supplymacy-hd.jpg",
+    image: "/images/ges2026-opt/about1-XcE6sFxG.jpg",
     registerUrl: REGISTER_URL,
     track: "competitions",
   },
@@ -250,7 +250,7 @@ export const COMPETITIONS: Competition[] = [
     partner: "E-Cell IIT Kharagpur",
     description:
       "Pitch your ideas and unlock sharper investor insights. Stand a direct chance to capture attention, feedback, and funding opportunities from visiting angels and funds.",
-    image: "/images/about-3.jpg",
+    image: "/images/ges2026-opt/about9-D55qqG5H.jpg",
     registerUrl: REGISTER_URL,
     track: "pitching",
   },
@@ -470,7 +470,7 @@ export const EVENT_HIGHLIGHTS: EventHighlight[] = [
       "Live Q&A rounds connecting students and early-stage teams directly with speakers.",
       "Curated keynote tracks across DeepTech, Consumer Brands, AI, and Venture Capital.",
     ],
-    image: "/images/event-keynote.jpg",
+    image: "/images/ges2026-opt/event1-DdOAbbho.jpg",
   },
   {
     id: "workshops",
@@ -486,7 +486,7 @@ export const EVENT_HIGHLIGHTS: EventHighlight[] = [
       "Direct mentor feedback and real-time collaborative frameworks with industry operators.",
       "Completion certificates and curated resource kits from partner organizations.",
     ],
-    image: "/images/event-workshop.jpg",
+    image: "/images/ini2-real.jpg",
   },
   {
     id: "fireside-chats",
@@ -502,7 +502,7 @@ export const EVENT_HIGHLIGHTS: EventHighlight[] = [
       "Candid founder-to-founder moderation surfacing actionable leadership playbooks.",
       "Open floor audience exchanges designed for genuine curiosity and nuance.",
     ],
-    image: "/images/event-fireside.jpg",
+    image: "/images/ges2026-opt/event3-COQfNM1A.jpg",
   },
   {
     id: "empresario-highlights",
@@ -518,7 +518,7 @@ export const EVENT_HIGHLIGHTS: EventHighlight[] = [
       "INR 2.87 Cr invested across MAS 2025 and 2026 winning startups.",
       "Real-time deal room energy and media spotlights across all three days.",
     ],
-    image: "/images/event-networking.jpg",
+    image: "/images/ges2026-opt/event2-CWSShDmY.jpg",
   },
   {
     id: "arena-informal-night",
@@ -534,7 +534,7 @@ export const EVENT_HIGHLIGHTS: EventHighlight[] = [
       "2025: Nishant Suri · 2026: Ashish Solanki",
       "2027 headliner reveal coming soon for 12th – 14th Feb 2027!",
     ],
-    image: "/images/ini-3.jpg",
+    image: "/images/ges2026-opt/about11-DT05Q56C.jpg",
   },
 ];
 

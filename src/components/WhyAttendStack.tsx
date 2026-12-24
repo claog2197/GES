@@ -1,56 +1,80 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import { REGISTER_URL, WHY_ATTEND_CARDS } from "@/data/ges-data";
+import { BlurReveal } from "./BlurReveal";
 
+const LEFT_LIST = [
+  {
+    num: "01",
+    title: "Startups",
+    desc: "Investor connect, exposure & hiring",
+  },
+  {
+    num: "02",
+    title: "Students",
+    desc: "Upskilling, prizes & unforgettable nights",
+  },
+  {
+    num: "03",
+    title: "Collaborations",
+    desc: "E-Cells, faculty & ecosystem partners",
+  },
+];
+
+/**
+ * Why Attend GES '27
+ * - Left sticky column: EXACT implementation of user-supplied ges-why-left.html
+ * - Right column: Existing interlocking V-cutout sticky stacking cards kept intact
+ */
 export function WhyAttendStack() {
   return (
     <section
       id="why-ges"
-      className="relative bg-[var(--bg-alt)] py-24 text-[var(--fg-on-alt)] sm:py-32"
+      className="relative bg-[var(--bg-primary)] py-24 text-[var(--fg-primary)] sm:py-32"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-16">
-          {/* Left Sticky Column */}
-          <div className="lg:sticky lg:top-28 lg:col-span-5">
-            <span className="inline-block rounded-full border border-[var(--accent)]/60 bg-[var(--accent)]/14 px-3.5 py-1 font-mono-meta text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
-              Startups · Students · Collaborations
-            </span>
+          {/* Left Sticky Column — Exact ges-why-left.html */}
+          <div className="wl lg:sticky lg:top-28 lg:col-span-5">
+            <BlurReveal as="h2">
+              Why Attend <em>GES ’27?</em>
+            </BlurReveal>
 
-            <h2 className="mt-5 font-display text-[clamp(2.5rem,4.6vw,4.1rem)] leading-[1.02] text-[var(--fg-on-alt)]">
-              Why Attend{" "}
-              <span className="italic text-[var(--accent)]">GES &apos;27?</span>
-            </h2>
-
-            <p className="mt-5 max-w-md text-[15px] leading-[1.7] text-[var(--fg-on-alt-muted)] sm:text-base">
+            <p>
               Associate with E-Cell IIT Kharagpur for startup funding connects,
               structured student incentives, and nationwide institute
               collaborations.
             </p>
 
-            <div className="mt-8 flex flex-col items-start gap-3 sm:max-w-[260px]">
+            <ul>
+              {LEFT_LIST.map((item) => (
+                <li key={item.num} tabIndex={0}>
+                  <span className="wl-n">{item.num}</span>
+                  <div>
+                    <b>{item.title}</b>
+                    <div className="wl-more">
+                      <p>{item.desc}</p>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+
+            <div className="wl-btns">
               <a
                 href={REGISTER_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-6 text-sm font-semibold text-[var(--accent-ink)] shadow-[var(--shadow-amber)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[var(--accent-bright)]"
               >
-                Register for GES &apos;27
-                <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                Register for GES ’27
               </a>
-
-              <Link
-                href="/sponsors"
-                className="group flex h-[52px] w-full items-center justify-center gap-2 rounded-full border-[1.5px] border-[var(--fg-on-alt)]/45 bg-transparent px-6 text-sm font-semibold text-[var(--fg-on-alt)] transition-all duration-300 hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
-              >
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                Partner With Us
-              </Link>
+              <Link href="/sponsors">Partner With Us</Link>
             </div>
           </div>
 
-          {/* Right Interlocking Stacking Chevron Cards */}
+          {/* Right Interlocking Stacking Chevron Cards (kept as is, harmonized to High-Tech Innovation theme) */}
           <div className="relative space-y-12 lg:col-span-7 lg:space-y-16">
             {WHY_ATTEND_CARDS.map((card, index) => {
               const isFirst = index === 0;
@@ -58,26 +82,26 @@ export function WhyAttendStack() {
               const isTeal = card.variant === "teal";
 
               const fillColor = isPrimary
-                ? "#D97E36"
+                ? "#0F4C4F"
                 : isTeal
-                  ? "#072F31"
-                  : "#F9F4EB";
+                  ? "#137275"
+                  : "#E9F3EF";
 
               const strokeColor = isPrimary
-                ? "#B86322"
+                ? "#00FFA3"
                 : isTeal
-                  ? "#0B4649"
+                  ? "#7DFFD0"
                   : "#106568";
 
-              const textClasses = isTeal
-                ? "text-[#F5EEE2]"
-                : "text-[#072F31]";
+              const textClasses = isPrimary || isTeal
+                ? "text-[#F4FBF9]"
+                : "text-[#0A2426]";
 
-              const subTextClasses = isTeal
-                ? "text-[#EADDC9]/85"
-                : "text-[#072F31]/82";
+              const subTextClasses = isPrimary || isTeal
+                ? "text-[#D4ECE5]"
+                : "text-[#26474A]";
 
-              const topOffset = 98 + index * 74;
+              const topOffset = 98 + index * 96;
 
               return (
                 <div
@@ -88,7 +112,7 @@ export function WhyAttendStack() {
                   }}
                   className="sticky mx-auto w-full max-w-[560px] lg:ml-auto lg:mr-0"
                 >
-                  <div className="relative drop-shadow-[0_24px_48px_rgba(7,47,49,0.2)]">
+                  <div className="relative drop-shadow-[0_24px_48px_rgba(0,0,0,0.38)]">
                     {!isFirst && (
                       <svg
                         viewBox="0 0 600 60"
@@ -124,11 +148,9 @@ export function WhyAttendStack() {
                         <div>
                           <span
                             className={`font-mono-meta text-[11px] font-semibold uppercase tracking-[0.16em] ${
-                              isTeal
-                                ? "text-[#E6924D]"
-                                : isPrimary
-                                  ? "text-[#072F31]/75"
-                                  : "text-[#B86322]"
+                              isPrimary || isTeal
+                                ? "text-[#7DFFD0]"
+                                : "text-[#0F5D47]"
                             }`}
                           >
                             {card.subtitle}
@@ -139,9 +161,9 @@ export function WhyAttendStack() {
                         </div>
                         <span
                           className={`font-display text-4xl italic leading-none ${
-                            isTeal
-                              ? "text-[#EADDC9]/35"
-                              : "text-[#072F31]/25"
+                            isPrimary || isTeal
+                              ? "text-[#7DFFD0]/40"
+                              : "text-[#106568]/30"
                           }`}
                         >
                           0{index + 1}
@@ -150,9 +172,9 @@ export function WhyAttendStack() {
 
                       <div
                         className={`my-5 h-px w-full ${
-                          isTeal
-                            ? "bg-[#EADDC9]/20"
-                            : "bg-[#072F31]/16"
+                          isPrimary || isTeal
+                            ? "bg-[#7DFFD0]/25"
+                            : "bg-[#106568]/18"
                         }`}
                       />
 
@@ -161,11 +183,9 @@ export function WhyAttendStack() {
                           <li key={point} className="flex items-start gap-3">
                             <span
                               className={`mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
-                                isTeal
-                                  ? "bg-[#D97E36] text-[#072F31]"
-                                  : isPrimary
-                                    ? "bg-[#072F31] text-[#F5EEE2]"
-                                    : "bg-[#106568] text-[#F5EEE2]"
+                                isPrimary || isTeal
+                                  ? "bg-[#00FFA3] text-[#020B0D]"
+                                  : "bg-[#106568] text-[#F4FBF9]"
                               }`}
                             >
                               <Check className="h-3 w-3 stroke-[2.6]" />

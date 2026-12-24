@@ -2,7 +2,9 @@
 
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowUpRight, MapPin, Search, X, Check } from "lucide-react";
+import { MapPin, X, Check } from "lucide-react";
+import { BlurReveal } from "./BlurReveal";
+import GooeySearch from "./GooeySearch";
 import {
   EVENT_HIGHLIGHTS,
   INFORMAL_NIGHT,
@@ -52,22 +54,26 @@ export function EventsHighlights() {
           ))}
 
           <div className="mb-10 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
-            <h2 className="font-display text-[clamp(2.4rem,4.4vw,3.9rem)] leading-none text-[var(--fg-primary)]">
+            <BlurReveal
+              as="h2"
+              className="font-display text-[clamp(2.4rem,4.4vw,3.9rem)] leading-none text-[var(--fg-primary)]"
+            >
               Event{" "}
               <span className="italic text-[var(--accent)]">Highlights</span>
-            </h2>
+            </BlurReveal>
 
-            <div className="relative w-full sm:w-72">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--fg-subtle)]" />
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search events"
-                aria-label="Search events"
-                className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-card)] py-2.5 pl-10 pr-4 text-sm text-[var(--fg-primary)] placeholder:text-[var(--fg-subtle)] transition-colors focus:border-[var(--accent)] focus:outline-none"
-              />
-            </div>
+            <GooeySearch
+              placeholder="Search events"
+              value={query}
+              onValueChange={setQuery}
+              width={256}
+              barHeight={46}
+              fill="var(--bg-surface)"
+              borderColor="var(--border-strong)"
+              iconColor="var(--accent)"
+              textColor="var(--fg-primary)"
+              placeholderColor="var(--fg-subtle)"
+            />
           </div>
 
           {featured.length > 0 && (
@@ -86,14 +92,14 @@ export function EventsHighlights() {
                   onClick={() => setSelected(ev)}
                   className="group flex cursor-pointer flex-col overflow-hidden rounded-xl border border-[var(--border-soft)] bg-[var(--bg-card)] shadow-[var(--shadow-soft)] transition-all duration-400 hover:-translate-y-1.5 hover:border-[var(--accent)]/70"
                 >
-                  <div className="relative aspect-[7/4] w-full overflow-hidden bg-[#072F31]">
+                  <div className="relative aspect-[7/4] w-full overflow-hidden bg-[#020B0D]">
                     <img
                       src={ev.image}
                       alt={ev.title}
                       loading="lazy"
                       className="ges-photo-grade h-full w-full object-cover group-hover:scale-[1.05]"
                     />
-                    <span className="absolute left-3.5 top-3.5 rounded-full border border-[#EADDC9]/30 bg-[#072F31]/80 px-3 py-1 font-mono-meta text-[10px] uppercase tracking-[0.14em] text-[#F5EEE2] backdrop-blur-sm">
+                    <span className="absolute left-3.5 top-3.5 rounded-full border border-[#00FFA3]/35 bg-[#0A1F21]/85 px-3 py-1 font-mono-meta text-[10px] uppercase tracking-[0.14em] text-[#E6F2EE] backdrop-blur-sm">
                       {ev.category}
                     </span>
                   </div>
@@ -228,17 +234,17 @@ export function EventsHighlights() {
               aria-modal="true"
               className="w-full max-w-2xl overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-primary)] text-[var(--fg-primary)] shadow-[0_32px_90px_rgba(0,0,0,0.45)]"
             >
-              <div className="relative h-56 w-full overflow-hidden sm:h-64">
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0A1F21]">
                 <img
                   src={selected.image}
                   alt={selected.title}
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-cover object-center"
                 />
                 <button
                   type="button"
                   onClick={() => setSelected(null)}
                   aria-label="Close event details"
-                  className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-[#072F31]/85 text-[#F5EEE2] hover:bg-[var(--accent)] hover:text-[#072F31]"
+                  className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-[#020B0D]/85 text-[#E6F2EE] hover:bg-[var(--accent)] hover:text-[#020B0D]"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -287,10 +293,9 @@ export function EventsHighlights() {
                     href={REGISTER_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-6 py-2.5 text-sm font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-bright)]"
+                    className="inline-flex items-center justify-center rounded-full bg-[var(--accent)] px-6 py-2.5 text-sm font-bold text-[#020B0D] hover:bg-[var(--accent-bright)]"
                   >
                     Register for GES &apos;27
-                    <ArrowUpRight className="h-4 w-4" />
                   </a>
                 </div>
               </div>

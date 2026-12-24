@@ -67,7 +67,7 @@ export default function SponsorsPage() {
                 {group.names.map((partner) => (
                   <div
                     key={partner}
-                    className="flex min-h-[86px] items-center justify-center rounded-xl border border-[var(--border-soft)] bg-[#F9F4EB] px-5 py-4 text-center text-sm font-semibold text-[#072F31] shadow-[var(--shadow-soft)] transition-transform duration-300 hover:-translate-y-0.5"
+                    className="flex min-h-[86px] items-center justify-center rounded-xl border border-[#00FFA3]/25 bg-[#0D2B2E] px-5 py-4 text-center text-sm font-semibold text-[#E6F2EE] shadow-[var(--shadow-soft)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#00FFA3]"
                   >
                     {partner}
                   </div>
@@ -93,7 +93,7 @@ export default function SponsorsPage() {
                 className="flex flex-col justify-between rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] p-7 shadow-[var(--shadow-soft)]"
               >
                 <div>
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--accent)] font-mono-meta text-sm font-bold text-[#072F31]">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--accent)] font-mono-meta text-sm font-bold text-[#020B0D]">
                     {person.initials}
                   </div>
                   <h3 className="mt-5 text-lg font-semibold text-[var(--fg-primary)]">

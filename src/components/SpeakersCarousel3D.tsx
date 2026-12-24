@@ -1,469 +1,454 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, ArrowRight, X } from "lucide-react";
-import { SPEAKERS, type Speaker } from "@/data/ges-data";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { AnimatePresence, motion } from "framer-motion";
+import { X } from "lucide-react";
+import { BlurReveal } from "./BlurReveal";
+
+const SPEAKERS_DATA: [string, string, string, string, string][] = [
+  [
+    "Sundar",
+    "Pichai",
+    "CEO · Google & Alphabet",
+    "/speakers-hd/sundar-pichai.jpg",
+    "IIT Kharagpur alumnus who leads Google and its parent company, Alphabet.",
+  ],
+  [
+    "Alakh",
+    "Pandey",
+    "Founder & CEO · PhysicsWallah",
+    "/speakers-studio/alakh-pandey.jpg",
+    "Teacher turned founder who built PhysicsWallah from a YouTube channel into an edtech company.",
+  ],
+  [
+    "Ritesh",
+    "Aggarwal",
+    "Co-Founder & CEO · OYO",
+    "/speakers-hd/ritesh-aggarwal.jpg",
+    "Started young and built OYO into an international hospitality company.",
+  ],
+  [
+    "Nitin",
+    "Gadkari",
+    "Minister · Road Transport & Highways",
+    "/speakers-hd/nitin-gadkari.jpg",
+    "Union Minister known for his focus on India’s highway expansion.",
+  ],
+  [
+    "Smriti",
+    "Irani",
+    "Former Minister · Women & Child Development",
+    "/speakers-hd/smriti-irani.jpg",
+    "Former Union Minister who was an actor before entering public life.",
+  ],
+  [
+    "Suresh",
+    "Prabhu",
+    "Former Minister · Ministry of Railways",
+    "/speakers-hd/suresh-prabhu.jpg",
+    "Chartered accountant and former Union Minister who has held several portfolios.",
+  ],
+  [
+    "Arjun",
+    "Malhotra",
+    "Co-Founder · HCL",
+    "/speakers-studio/arjun-malhotra.jpg",
+    "IIT Kharagpur alumnus and one of the founding team of HCL.",
+  ],
+  [
+    "Anupam",
+    "Mittal",
+    "Co-Founder · Shaadi.com",
+    "/speakers-studio/anupam-mittal.jpg",
+    "Entrepreneur and investor, also known as a judge on Shark Tank India.",
+  ],
+  [
+    "Sean",
+    "Sohn",
+    "CEO · Krafton India",
+    "/speakers-studio/sean-sohn.jpg",
+    "Leads the India business of the game company Krafton.",
+  ],
+  [
+    "Rajat",
+    "Sharma",
+    "Chairman · India TV",
+    "/speakers-studio/rajat-sharma.jpg",
+    "Journalist and broadcaster, known for the show Aap Ki Adalat.",
+  ],
+  [
+    "Karthi Kumar",
+    "Marshan",
+    "Former CMO · Mastercard",
+    "/speakers-cutout/kartik-marshan.png",
+    "Marketing leader and former chief marketing officer.",
+  ],
+  [
+    "Rajni",
+    "Hasija",
+    "Former Director · IRCTC",
+    "/speakers-studio/rajni-hasija.jpg",
+    "Former director at IRCTC.",
+  ],
+];
 
 /**
- * Concave 3D Perspective Curved Speaker Carousel (inspired by Dufour Collaborative)
- * - Center card sits upright and slightly recessed with active Role + "SHOW BIO →"
- * - ±1 adjacent cards angle inward toward the viewer, ±2 bleed cleanly off left/right edges
- * - Smooth infinite auto-looping (pauses on hover, focus, drag, or open bio drawer)
- * - Pure #FFFFFF studio backing inside rounded-xl portrait frames
- * - Centered Prev / 01 / 12 / Next controls matching the exact reference silhouette
- * - Strict 60/30/10 Deep Ocean Teal / Warm Linen / Burnt Amber palette
+ * Concave Spiral 3D Speaker Carousel (exact ges-speakers.html silhouette)
+ * - Slowed calm editorial drift (0.14 cards/sec, pauses on hover/drag/modal)
+ * - Rock-solid React Portal modal overlay (replaces fragile native <dialog>
+ *   so clicking "Show bio" or the center card ALWAYS opens smoothly with zero scroll jump!)
+ * - Spinning conic-gradient border + 5fr/6fr portrait & bio layout
  */
-
-function getCircularOffset(index: number, active: number, total: number) {
-  let diff = index - active;
-  const half = total / 2;
-  while (diff > half) diff -= total;
-  while (diff < -half) diff += total;
-  return diff;
-}
-
-function getCardTransform(offset: number, isMobile: boolean): {
-  transform: string;
-  opacity: number;
-  zIndex: number;
-  pointerEvents: "auto" | "none";
-} {
-  const abs = Math.abs(offset);
-  const sign = offset === 0 ? 0 : offset > 0 ? 1 : -1;
-
-  if (isMobile) {
-    if (abs === 0) {
-      return {
-        transform: "translate3d(-50%, -50%, 0px) rotateY(0deg)",
-        opacity: 1,
-        zIndex: 30,
-        pointerEvents: "auto",
-      };
-    }
-    if (abs === 1) {
-      return {
-        transform: `translate3d(calc(-50% + ${sign * 270}px), -50%, 40px) rotateY(${
-          -sign * 22
-        }deg)`,
-        opacity: 0.9,
-        zIndex: 20,
-        pointerEvents: "auto",
-      };
-    }
-    return {
-      transform: `translate3d(calc(-50% + ${sign * 520}px), -50%, 140px) rotateY(${
-        -sign * 34
-      }deg)`,
-      opacity: 0,
-      zIndex: 5,
-      pointerEvents: "none",
-    };
-  }
-
-  // Desktop concave amphitheater curve (matches Dufour Collaborative reference)
-  // Keep center card at z = 0px (never negative Z inside preserve-3d, which causes
-  // Chromium hit-testing to swallow mouse clicks on the z=0 parent plane!)
-  if (abs === 0) {
-    return {
-      transform: "translate3d(-50%, -50%, 0px) rotateY(0deg)",
-      opacity: 1,
-      zIndex: 30,
-      pointerEvents: "auto",
-    };
-  }
-  if (abs === 1) {
-    return {
-      transform: `translate3d(calc(-50% + ${sign * 342}px), -50%, 64px) rotateY(${
-        -sign * 20
-      }deg)`,
-      opacity: 1,
-      zIndex: 25,
-      pointerEvents: "auto",
-    };
-  }
-  if (abs === 2) {
-    return {
-      transform: `translate3d(calc(-50% + ${sign * 668}px), -50%, 228px) rotateY(${
-        -sign * 33
-      }deg)`,
-      opacity: 0.98,
-      zIndex: 20,
-      pointerEvents: "auto",
-    };
-  }
-  if (abs === 3) {
-    return {
-      transform: `translate3d(calc(-50% + ${sign * 968}px), -50%, 440px) rotateY(${
-        -sign * 42
-      }deg)`,
-      opacity: 0.65,
-      zIndex: 10,
-      pointerEvents: "none",
-    };
-  }
-
-  return {
-    transform: `translate3d(calc(-50% + ${sign * 1190}px), -50%, 560px) rotateY(${
-      -sign * 46
-    }deg)`,
-    opacity: 0,
-    zIndex: 1,
-    pointerEvents: "none",
-  };
-}
-
 export function SpeakersCarousel3D() {
-  const count = SPEAKERS.length;
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
-  const [modalSpeakerIndex, setModalSpeakerIndex] = useState<number | null>(
-    null
-  );
-  const dragStartXRef = useRef<number | null>(null);
+  const rootRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<(HTMLElement | null)[]>([]);
+  const countRef = useRef<HTMLSpanElement>(null);
+
+  const [autoPlay, setAutoPlay] = useState(true);
+  const [mounted, setMounted] = useState(false);
+  const autoRef = useRef(true);
+  const [selected, setSelected] = useState<
+    [string, string, string, string, string] | null
+  >(null);
+  const selectedRef = useRef<typeof selected>(null);
+
+  const n = SPEAKERS_DATA.length;
+  const stateRef = useRef({
+    pos: 2,
+    goal: null as number | null,
+    drag: null as { x: number; pos: number } | null,
+    moved: false,
+    hover: false,
+    last: 0,
+    front: -1,
+    R: 1200,
+    step: 0.23,
+    onScreen: true,
+  });
 
   useEffect(() => {
-    const mq = window.matchMedia("(max-width: 767px)");
-    const update = () => setIsMobile(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
+    setMounted(true);
   }, []);
 
-  const step = useCallback(
-    (delta: number) => {
-      setActiveIndex((prev) => (prev + delta + count) % count);
-    },
-    [count]
-  );
-
-  // Smooth infinite auto-looping
   useEffect(() => {
-    if (paused || modalSpeakerIndex !== null) return;
+    autoRef.current = autoPlay;
+  }, [autoPlay]);
+
+  useEffect(() => {
+    selectedRef.current = selected;
+  }, [selected]);
+
+  // Escape key closes bio modal
+  useEffect(() => {
+    if (!selected) return;
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelected(null);
+    };
+    window.addEventListener("keydown", onEsc);
+    return () => window.removeEventListener("keydown", onEsc);
+  }, [selected]);
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    const root = rootRef.current;
+    if (!stage || !root) return;
+
     const prefersReduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
-    if (prefersReduced) return;
-
-    const timer = window.setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % count);
-    }, 3400);
-
-    return () => window.clearInterval(timer);
-  }, [paused, modalSpeakerIndex, count]);
-
-  // Keyboard nav when modal is open
-  useEffect(() => {
-    if (modalSpeakerIndex === null) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setModalSpeakerIndex(null);
-      if (e.key === "ArrowRight")
-        setModalSpeakerIndex((prev) =>
-          prev === null ? null : (prev + 1) % count
-        );
-      if (e.key === "ArrowLeft")
-        setModalSpeakerIndex((prev) =>
-          prev === null ? null : (prev - 1 + count) % count
-        );
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [modalSpeakerIndex, count]);
-
-  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    dragStartXRef.current = e.clientX;
-    setPaused(true);
-  };
-
-  const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (dragStartXRef.current !== null) {
-      const dx = e.clientX - dragStartXRef.current;
-      if (dx < -45) step(1);
-      else if (dx > 45) step(-1);
+    if (prefersReduced) {
+      setAutoPlay(false);
+      autoRef.current = false;
     }
-    dragStartXRef.current = null;
-    setPaused(false);
+
+    const st = stateRef.current;
+    const wrap = (v: number) => (((v % n) + n * 1.5) % n) - n / 2;
+
+    const updateSize = () => {
+      st.R = Math.max(800, window.innerWidth * 0.85);
+      st.step = (Math.min(270, window.innerWidth * 0.6) + 10) / st.R;
+    };
+    updateSize();
+    window.addEventListener("resize", updateSize);
+
+    const draw = () => {
+      const now = Math.round(((st.pos % n) + n) % n) % n;
+      cardRefs.current.forEach((c, i) => {
+        if (!c) return;
+        const o = wrap(i - st.pos);
+        const d = Math.abs(o);
+        const a = o * st.step;
+        const seen = d < 5.5;
+        c.style.visibility = seen ? "" : "hidden";
+        if (!seen) return;
+        // Center card sits at z = 0px so Chromium never swallows clicks on preserve-3d!
+        c.style.transform = `translate3d(${Math.sin(a) * st.R}px, 0px, ${
+          (1 - Math.cos(a)) * st.R
+        }px) rotateY(${-a}rad)`;
+        c.style.opacity = `${Math.min(1, 5.5 - d)}`;
+        c.style.setProperty("--dim", `${Math.min(0.42, d * 0.11)}`);
+      });
+      if (now !== st.front) {
+        st.front = now;
+        cardRefs.current.forEach((c, i) => {
+          if (c) c.classList.toggle("on", i === st.front);
+        });
+        if (countRef.current) {
+          countRef.current.textContent = `${String(st.front + 1).padStart(
+            2,
+            "0"
+          )} / ${n}`;
+        }
+      }
+    };
+
+    const io = new IntersectionObserver(([entry]) => {
+      st.onScreen = entry.isIntersecting;
+    });
+    io.observe(stage);
+
+    let rafId = 0;
+    const frame = (t: number) => {
+      if (!st.onScreen) {
+        st.last = t;
+        rafId = requestAnimationFrame(frame);
+        return;
+      }
+      const dt = st.last ? Math.min((t - st.last) / 1000, 0.05) : 0.016;
+      st.last = t;
+
+      if (st.goal !== null) {
+        st.pos += (st.goal - st.pos) * (1 - Math.exp(-dt * 5));
+        if (Math.abs(st.goal - st.pos) < 0.002) {
+          st.pos = st.goal;
+          st.goal = null;
+        }
+      } else if (
+        autoRef.current &&
+        !st.drag &&
+        !st.hover &&
+        !selectedRef.current
+      ) {
+        // Calm, luxurious drift speed (~7.1s per speaker instead of fast 2.5s!)
+        st.pos += dt * 0.14;
+      }
+      draw();
+      rafId = requestAnimationFrame(frame);
+    };
+    draw();
+    rafId = requestAnimationFrame(frame);
+
+    const onDown = (e: PointerEvent) => {
+      // Never intercept button clicks inside cards!
+      if ((e.target as HTMLElement).closest("button")) return;
+      st.drag = { x: e.clientX, pos: st.pos };
+      st.moved = false;
+      st.goal = null;
+    };
+    const onMove = (e: PointerEvent) => {
+      if (!st.drag) return;
+      const dx = e.clientX - st.drag.x;
+      if (Math.abs(dx) > 8) st.moved = true;
+      if (st.moved) st.pos = st.drag.pos - dx / 320;
+    };
+    const onUp = () => {
+      st.drag = null;
+    };
+    const onEnter = (e: PointerEvent) => {
+      if (e.pointerType === "mouse") st.hover = true;
+    };
+    const onLeave = () => {
+      st.hover = false;
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (selectedRef.current) return;
+      if (e.key === "ArrowLeft")
+        st.goal = Math.round(st.goal ?? st.pos) - 1;
+      if (e.key === "ArrowRight")
+        st.goal = Math.round(st.goal ?? st.pos) + 1;
+    };
+
+    stage.addEventListener("pointerdown", onDown);
+    stage.addEventListener("pointerenter", onEnter);
+    stage.addEventListener("pointerleave", onLeave);
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+    root.addEventListener("keydown", onKey);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      io.disconnect();
+      window.removeEventListener("resize", updateSize);
+      stage.removeEventListener("pointerdown", onDown);
+      stage.removeEventListener("pointerenter", onEnter);
+      stage.removeEventListener("pointerleave", onLeave);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+      root.removeEventListener("keydown", onKey);
+    };
+  }, [n]);
+
+  const openBio = (item: [string, string, string, string, string]) => {
+    stateRef.current.goal = null;
+    setSelected(item);
   };
 
-  const activeModalSpeaker: Speaker | null =
-    modalSpeakerIndex !== null ? SPEAKERS[modalSpeakerIndex] : null;
+  const handleCardClick = (
+    idx: number,
+    item: [string, string, string, string, string]
+  ) => {
+    const st = stateRef.current;
+    if (st.moved) return;
+    if (idx !== st.front) {
+      const wrap = (v: number) => (((v % n) + n * 1.5) % n) - n / 2;
+      st.goal = st.pos + wrap(idx - st.pos);
+      return;
+    }
+    openBio(item);
+  };
+
+  const nudge = (delta: number) => {
+    const st = stateRef.current;
+    st.goal = Math.round(st.goal ?? st.pos) + delta;
+  };
 
   return (
     <section
+      ref={rootRef}
+      className="gk"
       id="speakers"
-      className="relative w-full overflow-hidden bg-[var(--bg-ink)] py-20 text-[var(--fg-primary)] sm:py-22"
+      aria-roledescription="carousel"
     >
-      {/* Section Title */}
-      <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-          className="mb-6 text-center sm:mb-8"
-        >
-          <span className="font-mono-meta text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
-            Voices That Shaped GES
-          </span>
-          <h2 className="mt-3 font-display text-[clamp(2.5rem,5vw,4.4rem)] leading-[0.98] text-[var(--fg-primary)]">
-            Past <span className="italic text-[var(--accent)]">Speakers</span>
-          </h2>
-          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[var(--fg-muted)] sm:text-base">
-            Founders, global CEOs, and policy visionaries who have taken the
-            stage at IIT Kharagpur.
-          </p>
-        </motion.div>
+      <BlurReveal as="h2">
+        Past <em>Speakers</em>
+      </BlurReveal>
+      <p>
+        Founders, global CEOs, and policy visionaries who have taken the stage
+        at IIT Kharagpur. Hover to pause · Click any active speaker for bio.
+      </p>
+
+      <div ref={stageRef} className="gk-stage">
+        {SPEAKERS_DATA.map((item, i) => {
+          const [first, lastName, role, src] = item;
+          const isCutout = src.includes("/speakers-cutout/");
+          return (
+            <article
+              key={`${first}-${lastName}`}
+              ref={(el) => {
+                cardRefs.current[i] = el;
+              }}
+              className="gk-card"
+              onClick={() => handleCardClick(i, item)}
+            >
+              <img
+                src={src}
+                alt={`${first} ${lastName}`}
+                draggable={false}
+                className={isCutout ? "gk-cutout" : ""}
+              />
+              <div className="gk-cap">
+                <h3>
+                  <i>{first}</i> {lastName}
+                </h3>
+                <div className="gk-more">
+                  <small>{role}</small>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      openBio(item);
+                    }}
+                  >
+                    Show bio
+                  </button>
+                </div>
+              </div>
+            </article>
+          );
+        })}
       </div>
 
-      {/* Edge-to-Edge Concave 3D Perspective Stage */}
-      <div
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => {
-          setPaused(false);
-          dragStartXRef.current = null;
-        }}
-        onPointerDown={onPointerDown}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
-        className="relative mx-auto h-[450px] w-full cursor-grab select-none overflow-hidden active:cursor-grabbing sm:h-[476px]"
-        style={{
-          perspective: isMobile ? "980px" : "1520px",
-          perspectiveOrigin: "50% 50%",
-        }}
-      >
-        <div
-          className="pointer-events-none relative h-full w-full"
-          style={{ transformStyle: "preserve-3d" }}
+      <div className="gk-nav">
+        <button type="button" onClick={() => nudge(-1)}>
+          ← Prev
+        </button>
+        <span ref={countRef} aria-live="polite" className="tabular-nums">
+          03 / {n}
+        </span>
+        <button type="button" onClick={() => nudge(1)}>
+          Next →
+        </button>
+        <button
+          type="button"
+          className="gk-play"
+          onClick={() => setAutoPlay((v) => !v)}
         >
-          {SPEAKERS.map((speaker, idx) => {
-            const offset = getCircularOffset(idx, activeIndex, count);
-            const isCenter = offset === 0;
-            const isCutout = speaker.image.includes("/speakers-cutout/");
-            const pose = getCardTransform(offset, isMobile);
+          {autoPlay ? "Pause" : "Play"}
+        </button>
+      </div>
 
-            return (
-              <article
-                key={speaker.id}
-                role="button"
-                tabIndex={Math.abs(offset) <= 2 ? 0 : -1}
-                data-active={isCenter ? "true" : "false"}
-                aria-label={`${speaker.firstName} ${speaker.lastName}, ${speaker.role} ${speaker.organization}`}
-                onClick={() => {
-                  if (isCenter) {
-                    setModalSpeakerIndex(idx);
-                  } else {
-                    setActiveIndex(idx);
-                  }
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    if (isCenter) setModalSpeakerIndex(idx);
-                    else setActiveIndex(idx);
-                  }
-                }}
-                style={{
-                  transform: pose.transform,
-                  opacity: pose.opacity,
-                  zIndex: pose.zIndex,
-                  pointerEvents: pose.pointerEvents,
-                  transition:
-                    "transform 0.78s cubic-bezier(0.625, 0.05, 0, 1), opacity 0.55s ease, box-shadow 0.4s ease",
-                  backfaceVisibility: "hidden",
-                }}
-                className={`speaker-card group absolute left-1/2 top-1/2 flex w-[256px] flex-col overflow-hidden rounded-xl border bg-[#0d4a4d] shadow-[0_26px_60px_rgba(4,24,26,0.42)] will-change-transform focus-visible:outline-[var(--accent)] sm:w-[292px] ${
-                  isCenter
-                    ? "border-[var(--accent)]/65 shadow-[0_30px_70px_rgba(4,24,26,0.52)]"
-                    : "border-[#EADDC9]/18 hover:border-[var(--accent)]/55"
-                }`}
+      {/* Portal Bio Modal — guaranteed zero scroll jump & instant open/close */}
+      {mounted &&
+        createPortal(
+          <AnimatePresence>
+            {selected && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.22 }}
+                onClick={() => setSelected(null)}
+                role="dialog"
+                aria-modal="true"
+                aria-label={`${selected[0]} ${selected[1]} biography`}
+                className="fixed inset-0 z-[150] flex items-center justify-center bg-[#020b0d]/85 p-4 backdrop-blur-md"
               >
-                {/* Clean Pure WHITE Portrait Background */}
-                <div className="relative h-[292px] w-full overflow-hidden bg-white sm:h-[318px]">
-                  <img
-                    src={speaker.image}
-                    alt={`${speaker.firstName} ${speaker.lastName}`}
-                    draggable={false}
-                    className={`h-full w-full transition-transform duration-700 ease-out group-hover:scale-[1.04] ${
-                      isCutout
-                        ? "object-contain object-bottom px-2 pt-3"
-                        : "object-cover object-[50%_18%]"
-                    }`}
-                  />
-                </div>
-
-                {/* Solid Teal Footer Plate (Dufour Collaborative Silhouette) */}
-                <div className="relative flex min-h-[78px] flex-col items-center justify-center bg-[#106568] px-4 py-4 text-center sm:px-5 sm:py-4.5">
-                  <h3 className="text-[19px] leading-tight tracking-tight text-[#F5EEE2] sm:text-[21px]">
-                    <span className="font-light italic text-[#EADDC9]">
-                      {speaker.firstName}
-                    </span>{" "}
-                    <span className="font-semibold">{speaker.lastName}</span>
-                  </h3>
-
-                  <div className="speaker-card-more w-full">
-                    <div className="speaker-card-details flex flex-col items-center pt-1.5">
-                      <p className="font-mono-meta text-[10px] font-semibold uppercase tracking-[0.15em] text-[#EADDC9]/85">
-                        {speaker.role} · {speaker.organization}
-                      </p>
-                      <span className="mt-2.5 inline-flex items-center gap-2 rounded-md bg-[var(--accent)] px-3.5 py-1.5 font-mono-meta text-[10px] font-bold uppercase tracking-[0.14em] text-[#072F31] transition-colors group-hover:bg-[var(--accent-bright)]">
-                        Show Bio
-                        <ArrowRight className="h-3 w-3" />
-                      </span>
+                <motion.div
+                  initial={{ opacity: 0, y: 24, scale: 0.94 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 18, scale: 0.96 }}
+                  transition={{ duration: 0.36, ease: [0.19, 1, 0.22, 1] }}
+                  onClick={(e) => e.stopPropagation()}
+                  className="gk-modal-shell"
+                >
+                  <div className="gk-in">
+                    <div className="gk-modal-photo">
+                      <img
+                        src={selected[3]}
+                        alt={`${selected[0]} ${selected[1]}`}
+                        className={
+                          selected[3].includes("/speakers-cutout/")
+                            ? "bg-white object-contain object-bottom px-4 pt-6"
+                            : "object-cover object-top"
+                        }
+                      />
+                    </div>
+                    <div className="gk-text">
+                      <h3>
+                        {selected[0]} {selected[1]}
+                      </h3>
+                      <small>{selected[2]}</small>
+                      <p>{selected[4]}</p>
+                      <button
+                        type="button"
+                        onClick={() => setSelected(null)}
+                        className="inline-flex items-center gap-2 rounded-full bg-[#00ffa3] px-6 py-2.5 font-sans text-sm font-bold text-[#020b0d] transition-colors hover:bg-[#7dffd0]"
+                      >
+                        <X className="h-4 w-4" />
+                        Close
+                      </button>
                     </div>
                   </div>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Centered Navigation Bar — ← PREV   01 / 12   NEXT → */}
-      <div className="relative z-40 mt-5 flex items-center justify-center gap-4 sm:mt-6 sm:gap-6">
-        <button
-          type="button"
-          onClick={() => step(-1)}
-          aria-label="Previous speaker"
-          className="inline-flex h-11 items-center gap-2.5 rounded-md border border-[var(--accent)] bg-transparent px-4 font-mono-meta text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--fg-primary)] transition-all duration-200 hover:bg-[var(--accent)] hover:text-[#072F31]"
-        >
-          <span className="flex h-5 w-5 items-center justify-center rounded-sm bg-[var(--accent)] text-[#072F31]">
-            <ArrowLeft className="h-3 w-3" />
-          </span>
-          Prev
-        </button>
-
-        <span className="min-w-[66px] text-center font-mono-meta text-[12px] font-semibold tracking-[0.14em] text-[var(--fg-primary)] tabular-nums">
-          {String(activeIndex + 1).padStart(2, "0")}{" "}
-          <span className="text-[var(--fg-muted)]">
-            / {String(count).padStart(2, "0")}
-          </span>
-        </span>
-
-        <button
-          type="button"
-          onClick={() => step(1)}
-          aria-label="Next speaker"
-          className="inline-flex h-11 items-center gap-2.5 rounded-md border border-[#EADDC9]/75 bg-[var(--accent)] px-4 font-mono-meta text-[11px] font-bold uppercase tracking-[0.16em] text-[#072F31] shadow-[var(--shadow-amber)] transition-all duration-200 hover:bg-[var(--accent-bright)]"
-        >
-          Next
-          <span className="flex h-5 w-5 items-center justify-center rounded-sm bg-[#072F31]/16 text-[#072F31]">
-            <ArrowRight className="h-3 w-3" />
-          </span>
-        </button>
-      </div>
-
-      {/* Right-Side Slide-Over Bio Modal Drawer */}
-      <AnimatePresence>
-        {activeModalSpeaker && modalSpeakerIndex !== null && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.22 }}
-            onClick={() => setModalSpeakerIndex(null)}
-            className="fixed inset-0 z-[70] flex justify-end bg-[#041d1f]/75 backdrop-blur-sm"
-          >
-            <motion.aside
-              initial={{ x: "100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "100%" }}
-              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              onClick={(e) => e.stopPropagation()}
-              role="dialog"
-              aria-modal="true"
-              aria-label={`${activeModalSpeaker.firstName} ${activeModalSpeaker.lastName} biography`}
-              className="flex h-full w-full max-w-[540px] flex-col overflow-y-auto border-l border-[var(--border-strong)] bg-[var(--bg-primary)] p-7 text-[var(--fg-primary)] sm:p-10"
-            >
-              <div className="flex items-center justify-between gap-4 border-b border-[var(--border-soft)] pb-5">
-                <span className="font-mono-meta text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
-                  Past Speakers
-                </span>
-
-                <div className="flex items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setModalSpeakerIndex(
-                        (modalSpeakerIndex - 1 + count) % count
-                      )
-                    }
-                    aria-label="Previous speaker"
-                    className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-strong)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
-                  >
-                    <ArrowLeft className="h-3.5 w-3.5" />
-                  </button>
-                  <span className="font-mono-meta text-[11px] text-[var(--fg-muted)] tabular-nums">
-                    {String(modalSpeakerIndex + 1).padStart(2, "0")} /{" "}
-                    {String(count).padStart(2, "0")}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setModalSpeakerIndex((modalSpeakerIndex + 1) % count)
-                    }
-                    aria-label="Next speaker"
-                    className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-strong)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
-                  >
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setModalSpeakerIndex(null)}
-                    aria-label="Close speaker bio"
-                    className="ml-2 inline-flex h-8 items-center gap-1 rounded-full bg-[var(--accent)] px-3.5 font-mono-meta text-[10px] font-semibold uppercase tracking-[0.14em] text-[#072F31] hover:bg-[var(--accent-bright)]"
-                  >
-                    Close
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </div>
-
-              <div className="mt-8 flex flex-col gap-6 sm:flex-row sm:items-center">
-                <div className="h-40 w-40 shrink-0 overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-white">
-                  <img
-                    src={activeModalSpeaker.image}
-                    alt={`${activeModalSpeaker.firstName} ${activeModalSpeaker.lastName}`}
-                    className={`h-full w-full ${
-                      activeModalSpeaker.image.includes("/speakers-cutout/")
-                        ? "object-contain object-bottom px-2 pt-2"
-                        : "object-cover object-[50%_18%]"
-                    }`}
-                  />
-                </div>
-
-                <div>
-                  <h3 className="text-3xl leading-tight sm:text-4xl">
-                    <span className="font-display font-light italic text-[1.15em]">
-                      {activeModalSpeaker.firstName}
-                    </span>{" "}
-                    <span className="font-medium">
-                      {activeModalSpeaker.lastName}
-                    </span>
-                  </h3>
-                  <p className="mt-2 font-mono-meta text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
-                    {activeModalSpeaker.role}
-                  </p>
-                  <p className="mt-1 text-sm text-[var(--fg-muted)]">
-                    {activeModalSpeaker.organization}
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-8 space-y-5 border-t border-[var(--border-soft)] pt-7">
-                {activeModalSpeaker.bio.map((paragraph) => (
-                  <p
-                    key={paragraph}
-                    className="text-[15px] leading-[1.8] text-[var(--fg-primary)]/88"
-                  >
-                    {paragraph}
-                  </p>
-                ))}
-              </div>
-            </motion.aside>
-          </motion.div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
         )}
-      </AnimatePresence>
     </section>
   );
 }

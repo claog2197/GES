@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { SectionTransitionProvider } from "@/components/SectionTransitionProvider";
+import { HalftoneNightBg } from "@/components/HalftoneNightBg";
 
 export const metadata: Metadata = {
   title: "GES '27 | Global Entrepreneurship Summit · IIT Kharagpur",
@@ -19,9 +21,7 @@ const themeInitScript = `
   (function() {
     try {
       var saved = localStorage.getItem('ges-theme');
-      var theme = (saved === 'light' || saved === 'dark')
-        ? saved
-        : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      var theme = (saved === 'light' || saved === 'dark') ? saved : 'dark';
       document.documentElement.setAttribute('data-theme', theme);
     } catch (e) {
       document.documentElement.setAttribute('data-theme', 'dark');
@@ -45,13 +45,16 @@ export default function RootLayout({
           crossOrigin="anonymous"
         />
         <link
-          href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Sora:wght@300;400;500;600;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Share+Tech+Mono&family=Sora:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,800&display=swap"
           rel="stylesheet"
         />
       </head>
       <body className="min-h-screen bg-[var(--bg-primary)] text-[var(--fg-primary)] antialiased">
         <ThemeProvider>
-          <SmoothScrollProvider>{children}</SmoothScrollProvider>
+          <HalftoneNightBg />
+          <SectionTransitionProvider>
+            <SmoothScrollProvider>{children}</SmoothScrollProvider>
+          </SectionTransitionProvider>
         </ThemeProvider>
       </body>
     </html>

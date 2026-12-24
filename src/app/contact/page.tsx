@@ -38,7 +38,7 @@ export default function ContactPage() {
               className="flex flex-col justify-between rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] p-7 shadow-[var(--shadow-soft)]"
             >
               <div>
-                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--accent)] font-mono-meta text-base font-bold text-[#072F31]">
+                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--accent)] font-mono-meta text-base font-bold text-[#020B0D]">
                   {person.initials}
                 </div>
                 <h2 className="mt-5 text-xl font-semibold text-[var(--fg-primary)]">

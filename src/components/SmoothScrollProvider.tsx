@@ -2,6 +2,10 @@
 
 import { useEffect } from "react";
 import Lenis from "lenis";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 
 export function SmoothScrollProvider({
   children,
@@ -21,15 +25,23 @@ export function SmoothScrollProvider({
       touchMultiplier: 1.2,
     });
 
-    let rafId = 0;
-    const raf = (time: number) => {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
+    // Keep GSAP ScrollTrigger perfectly synced with Lenis smooth scroll
+    const onLenisScroll = () => ScrollTrigger.update();
+    lenis.on("scroll", onLenisScroll);
+
+    const onTick = (time: number) => {
+      lenis.raf(time * 1000);
     };
-    rafId = requestAnimationFrame(raf);
+    gsap.ticker.add(onTick);
+    gsap.ticker.lagSmoothing(0);
+
+    // Refresh once fonts/layout settle so pinned triggers measure exact heights
+    const t = window.setTimeout(() => ScrollTrigger.refresh(), 300);
 
     return () => {
-      cancelAnimationFrame(rafId);
+      window.clearTimeout(t);
+      gsap.ticker.remove(onTick);
+      lenis.off("scroll", onLenisScroll);
       lenis.destroy();
     };
   }, []);
