@@ -3838,20 +3838,31 @@
     0 0 18px rgba(0, 255, 163, 0.55);
 }
 
-/* =====================================================================
-   LIGHT MODE COHESION & HALFTONE SHADER BREATHING ROOM
-   ===================================================================== */
+/* Restored Clean Static Brand Backgrounds (no halftone/pixelated shader) */
 .ga2 {
-  background: transparent !important;
+  background: var(--bg-primary) !important;
 }
 .gi {
-  background: rgba(2, 11, 13, 0.62) !important;
+  background: #020b0d !important;
 }
 #competitions {
-  background: transparent !important;
+  background: var(--bg-primary) !important;
 }
 .gh-cine-stage {
-  background: transparent !important;
+  background: radial-gradient(
+      ellipse 72% 62% at 50% 48%,
+      rgba(16, 101, 104, 0.34),
+      transparent 72%
+    ),
+    #0a1f21 !important;
+}
+[data-theme="light"] .gh-cine-stage {
+  background: radial-gradient(
+      ellipse 72% 62% at 50% 48%,
+      rgba(16, 101, 104, 0.14),
+      transparent 72%
+    ),
+    #eff7f4 !important;
 }
 
 /* Fix Light Mode About Us: ALL 3 cards bright white/mint (no dark blue slab!) */
@@ -3900,7 +3911,7 @@
 
 /* Fix Light Mode Flagship Initiatives: remove black-tinted card overlay! */
 [data-theme="light"] .gi {
-  background: rgba(235, 246, 242, 0.72) !important;
+  background: #e6f2ed !important;
   color: #0a1f21 !important;
 }
 [data-theme="light"] .gi-card {

@@ -10,7 +10,7 @@ export function TestimonialsUnified() {
   return (
     <section
       id="testimonials"
-      className="relative overflow-hidden bg-[var(--bg-alt)]/80 pb-28 pt-24 text-[var(--fg-on-alt)] sm:pb-32 sm:pt-28"
+      className="relative overflow-hidden bg-[var(--bg-alt)] pb-28 pt-24 text-[var(--fg-on-alt)] sm:pb-32 sm:pt-28"
     >
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         {/* Giant Oversized Low-Opacity Offset Watermark Headline */}

@@ -3,7 +3,6 @@ import "./globals.css";
 import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { SectionTransitionProvider } from "@/components/SectionTransitionProvider";
-import { HalftoneNightBg } from "@/components/HalftoneNightBg";
 
 export const metadata: Metadata = {
   title: "GES '27 | Global Entrepreneurship Summit · IIT Kharagpur",
@@ -51,7 +50,6 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen bg-[var(--bg-primary)] text-[var(--fg-primary)] antialiased">
         <ThemeProvider>
-          <HalftoneNightBg />
           <SectionTransitionProvider>
             <SmoothScrollProvider>{children}</SmoothScrollProvider>
           </SectionTransitionProvider>

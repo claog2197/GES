@@ -13,7 +13,7 @@ import { ScrollRevealBand } from "@/components/ScrollRevealBand";
 
 export default function HomePage() {
   return (
-    <main className="relative z-10 min-h-screen bg-transparent">
+    <main className="relative min-h-screen bg-[var(--bg-primary)]">
       <Navbar />
       <GesHero />
       <ScrollRevealBand seamless className="-mt-28 pt-12 relative z-20">
