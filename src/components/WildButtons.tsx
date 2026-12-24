@@ -73,7 +73,19 @@ export function HoldRegisterButton({
     timerRef.current = window.setTimeout(() => {
       timerRef.current = null;
       setDone(true);
-      window.open(href, "_blank", "noopener,noreferrer");
+      // Avoid passing "noopener" to window.open() so we can accurately detect
+      // popup blockers (with "noopener" browsers always return null!).
+      const win = window.open(href, "_blank");
+      if (win) {
+        try {
+          win.opener = null;
+        } catch {
+          // ignore cross-origin opener guard errors
+        }
+      } else {
+        // Fallback when popup blockers stop async setTimeout window.open()
+        window.location.assign(href);
+      }
       window.setTimeout(() => {
         setDone(false);
         setHolding(false);
